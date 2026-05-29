@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <link rel="stylesheet" href="./resources/ol.css">
+        <link rel="stylesheet" href="resources/fontawesome-all.min.css">
+        <link href="resources/photon-geocoder-autocomplete.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="./resources/ol-layerswitcher.css">
+        <link rel="stylesheet" href="./resources/qgis2web.css">
+        <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+        <style>
+        html, body {
+            background-color: #ffffff;
+        }
+        .ol-control > * {
+            background-color: #f8f8f8!important;
+            color: #444444!important;
+            border-radius: 0px;
+        }
+        .ol-attribution a, .gcd-gl-input::placeholder, .search-layer-input-search::placeholder {
+            color: #444444!important;
+        }
+        .search-layer-input-search {
+            background-color: #f8f8f8!important;
+        }
+        .ol-control > *:focus, .ol-control >*:hover {
+            background-color: rgba(248, 248, 248, 0.7)!important;
+        } 
+        .ol-control {
+            background-color: rgba(255,255,255,.4) !important;
+            padding: 2px !important;
+        } 
+        </style>
+
+        <style>
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+        }
+
+        #tree-stats-panel {
+            position: absolute;
+            left: clamp(8px, 1.2vw, 14px);
+            bottom: clamp(8px, 1.2vw, 14px);
+            z-index: 4;
+            width: clamp(320px, 24vw, 410px);
+            max-width: calc(100vw - 24px);
+            box-sizing: border-box;
+            padding: clamp(12px, 1.15vw, 18px);
+            border: 1px solid rgba(0, 0, 0, 0.65);
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(1px);
+            color: #111111;
+            font-family: Arial, sans-serif;
+        }
+
+        .tree-stats-summary {
+            display: grid;
+            grid-template-columns: clamp(46px, 4vw, 64px) auto;
+            align-items: center;
+            justify-content: center;
+            column-gap: clamp(8px, 1vw, 12px);
+            margin-bottom: clamp(5px, 0.8vw, 8px);
+        }
+
+        .tree-stats-logo {
+            width: clamp(40px, 3.8vw, 52px);
+            height: clamp(40px, 3.8vw, 52px);
+            object-fit: contain;
+            justify-self: center;
+        }
+
+        .tree-stats-copy {
+            display: grid;
+            gap: clamp(3px, 0.5vw, 6px);
+            justify-items: center;
+            text-align: center;
+        }
+
+        .tree-stats-label {
+            font-size: clamp(11px, 0.95vw, 13px);
+            line-height: 1.2;
+        }
+
+        .tree-stats-total {
+            font-size: clamp(30px, 3.1vw, 40px);
+            line-height: 1;
+            font-weight: 400;
+        }
+
+        .tree-chart-wrap {
+            height: clamp(180px, 24vh, 250px);
+            position: relative;
+        }
+
+        .tree-filter-wrap {
+            margin: clamp(4px, 0.7vw, 8px) 0 clamp(8px, 1vw, 12px);
+        }
+
+        #tree-name-filter {
+            width: 100%;
+        }
+
+        #tree-stats-panel .select2-container {
+            width: 100% !important;
+            font-size: 13px;
+        }
+
+        #tree-stats-panel .select2-container--default .select2-selection--single {
+            height: 32px;
+            border: 1px solid rgba(0, 0, 0, 0.45);
+            border-radius: 0;
+            background: rgba(255, 255, 255, 0.88);
+        }
+
+        #tree-stats-panel .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 30px;
+            color: #111111;
+            padding-left: 10px;
+        }
+
+        #tree-stats-panel .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 30px;
+        }
+
+        #tree-stats-panel .select2-dropdown {
+            border-radius: 0;
+            font-size: 13px;
+        }
+
+        .select2-container--open {
+            z-index: 5;
+        }
+
+        @media (min-width: 651px) and (max-width: 1100px) {
+            #tree-stats-panel {
+                width: clamp(300px, 34vw, 370px);
+            }
+
+            .tree-chart-wrap {
+                height: clamp(180px, 22vh, 220px);
+            }
+        }
+
+        @media (max-width: 650px) {
+            #tree-stats-panel {
+                left: 8px;
+                right: 8px;
+                bottom: 8px;
+                width: auto;
+                max-width: none;
+                padding: 10px;
+            }
+
+            .tree-stats-summary {
+                grid-template-columns: 42px auto;
+                column-gap: 8px;
+                margin-bottom: 5px;
+            }
+
+            .tree-stats-logo {
+                width: 38px;
+                height: 38px;
+            }
+
+            .tree-chart-wrap {
+                height: clamp(135px, 26vh, 175px);
+            }
+
+            .tree-filter-wrap {
+                margin: 4px 0 8px;
+            }
+
+            #tree-stats-panel .select2-container {
+                font-size: 12px;
+            }
+        }
+
+        @media (max-height: 520px) {
+            #tree-stats-panel {
+                padding: 8px;
+            }
+
+            .tree-stats-summary {
+                grid-template-columns: 34px auto;
+            }
+
+            .tree-stats-logo {
+                width: 30px;
+                height: 30px;
+            }
+
+            .tree-stats-total {
+                font-size: 26px;
+            }
+
+            .tree-chart-wrap {
+                height: 110px;
+            }
+        }
+        </style>
+        <title></title>
+    </head>
+    <body>
+        <div id="map">
+            <div id="popup" class="ol-popup">
+                <a href="#" id="popup-closer" class="ol-popup-closer"></a>
+                <div id="popup-content"></div>
+            </div>
+            <aside id="tree-stats-panel" aria-label="Tree statistics">
+                <div class="tree-stats-summary">
+                    <img class="tree-stats-logo" src="styles/tree.svg" alt="Trees">
+                    <div class="tree-stats-copy">
+                        <div class="tree-stats-label">Total trees planted</div>
+                        <div class="tree-stats-total" id="tree-total-count">0</div>
+                    </div>
+                </div>
+                <div class="tree-filter-wrap">
+                    <select id="tree-name-filter" aria-label="Filter trees by English Name">
+                        <option></option>
+                    </select>
+                </div>
+                <div class="tree-chart-wrap">
+                    <canvas id="tree-species-chart"></canvas>
+                </div>
+            </aside>
+        </div>
+        <script src="resources/qgis2web_expressions.js"></script>
+        <script src="./resources/functions.js"></script>
+        <script src="./resources/ol.js"></script>
+        <script src="./resources/ol-layerswitcher.js"></script>
+        <script src="resources/photon-geocoder-autocomplete.min.js"></script>
+        <script src="layers/Trees_2.js"></script>
+        <script src="styles/Trees_2_style.js"></script>
+        <script src="./layers/layers.js" type="text/javascript"></script> 
+        <script src="./resources/Autolinker.min.js"></script>
+        <script src="./resources/qgis2web.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+        <script>
+        (function () {
+            var chartCanvas = document.getElementById('tree-species-chart');
+            var totalCount = document.getElementById('tree-total-count');
+            var nameFilter = document.getElementById('tree-name-filter');
+            var chartNote = document.getElementById('tree-chart-note');
+
+            if (!chartCanvas || typeof features_Trees_2 === 'undefined') {
+                return;
+            }
+
+            if (typeof Chart === 'undefined') {
+                if (chartNote) {
+                    chartNote.textContent = 'Chart.js could not load. Total trees planted: ' + features_Trees_2.length.toLocaleString('en-IN') + '.';
+                }
+                return;
+            }
+
+            var speciesColors = [
+                '#4f91a7', '#39dbc6', '#f1cc0b', '#6b8fe8', '#c94c7c',
+                '#2ea58b', '#f2775b', '#d94fe6', '#a047d7', '#22a7d7',
+                '#7bc043', '#e39d00', '#118c4f', '#8f6a4a', '#9e9e9e',
+                '#f7a35c', '#90ed7d', '#8085e9', '#f15c80', '#e4d354',
+                '#2b908f', '#f45b5b', '#91e8e1'
+            ];
+
+            function getSpeciesRows(features) {
+                var counts = {};
+                features.forEach(function (feature) {
+                    var englishName = feature.get('English_Name') || 'Unknown';
+                    counts[englishName] = (counts[englishName] || 0) + 1;
+                });
+
+                return Object.keys(counts)
+                    .map(function (name) {
+                        return { name: name, count: counts[name] };
+                    })
+                    .sort(function (a, b) {
+                        return b.count - a.count;
+                    });
+            }
+
+            function getChartColors(rows) {
+                return rows.map(function (_, index) {
+                    return speciesColors[index % speciesColors.length];
+                });
+            }
+
+            function fitMapToFeatures(features) {
+                if (!features.length || typeof map === 'undefined') {
+                    return;
+                }
+
+                var panel = document.getElementById('tree-stats-panel');
+                var panelWidth = panel ? panel.getBoundingClientRect().width : 0;
+                var isSmallScreen = window.innerWidth <= 650;
+                var leftPadding = isSmallScreen ? 36 : Math.min(panelWidth + 40, 460);
+                var extent = ol.extent.createEmpty();
+                features.forEach(function (feature) {
+                    ol.extent.extend(extent, feature.getGeometry().getExtent());
+                });
+                map.getView().fit(extent, {
+                    size: map.getSize(),
+                    padding: isSmallScreen ? [70, 40, 210, 40] : [70, 70, 70, leftPadding],
+                    maxZoom: 18,
+                    duration: 250
+                });
+            }
+
+            var currentTotal = features_Trees_2.length;
+            var treeChart = new Chart(chartCanvas, {
+                type: 'pie',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: [],
+                        borderColor: '#ffffff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    var value = context.parsed;
+                                    var percent = currentTotal ? ((value / currentTotal) * 100).toFixed(1) : '0.0';
+                                    return context.label + ': ' + value + ' trees (' + percent + '%)';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            function updateDashboard(features) {
+                var rows = getSpeciesRows(features);
+                currentTotal = features.length;
+                totalCount.textContent = currentTotal.toLocaleString('en-IN');
+                treeChart.data.labels = rows.map(function (row) { return row.name; });
+                treeChart.data.datasets[0].data = rows.map(function (row) { return row.count; });
+                treeChart.data.datasets[0].backgroundColor = getChartColors(rows);
+                treeChart.update();
+            }
+
+            function applyEnglishNameFilter(englishName) {
+                var filteredFeatures = englishName
+                    ? features_Trees_2.filter(function (feature) {
+                        return (feature.get('English_Name') || 'Unknown') === englishName;
+                    })
+                    : features_Trees_2;
+
+                if (typeof jsonSource_Trees_2 !== 'undefined') {
+                    jsonSource_Trees_2.clear();
+                    jsonSource_Trees_2.addFeatures(filteredFeatures);
+                }
+
+                updateDashboard(filteredFeatures);
+
+                if (englishName) {
+                    fitMapToFeatures(filteredFeatures);
+                }
+            }
+
+            var allSpeciesRows = getSpeciesRows(features_Trees_2);
+            allSpeciesRows.forEach(function (row) {
+                var option = document.createElement('option');
+                option.value = row.name;
+                option.textContent = row.name;
+                nameFilter.appendChild(option);
+            });
+
+            if (typeof window.jQuery !== 'undefined' && window.jQuery.fn.select2) {
+                window.jQuery(nameFilter).select2({
+                    allowClear: true,
+                    dropdownParent: window.jQuery('#tree-stats-panel'),
+                    placeholder: 'Search English Name',
+                    width: '100%'
+                }).on('change', function () {
+                    applyEnglishNameFilter(this.value);
+                });
+            } else {
+                nameFilter.addEventListener('change', function () {
+                    applyEnglishNameFilter(this.value);
+                });
+            }
+
+            updateDashboard(features_Trees_2);
+        })();
+        (function(){var _r=new Image();_r.onload=function(){if(typeof lyr_Trees_2==='undefined')return;lyr_Trees_2.on('postrender',function(e){var c=e.context;if(!c)return;var s=map.getSize(),pad=6,w=Math.round(Math.min(s[0]*0.09,88)),h=Math.round(w*(_r.height/_r.width)),x=s[0]-w-pad*2-8,y=8;c.save();c.globalAlpha=1;c.fillStyle='#ffffff';c.fillRect(x-pad,y-pad,w+pad*2,h+pad*2);c.globalAlpha=0.9;c.drawImage(_r,x,y,w,h);c.restore();});};_r.src='data:image/png;base64,'+_0xf3a1b+_0xc7d4e+_0xb2e8f;})();
+        </script>
+    </body>
+</html>
